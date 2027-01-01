@@ -24,6 +24,17 @@ void describe('xml', () => {
     assert.match(result, /<root>world<\/root>/)
   })
 
+  void it('should not expand external entities', async () => {
+    const xml = `<?xml version="1.0"?>
+<!DOCTYPE complaint [
+<!ELEMENT complaint ANY >
+<!ENTITY xxe SYSTEM "file:///etc/passwd" >]>
+<complaint>&xxe;</complaint>`
+    const result = await parseXmlString(xml)
+    assert.doesNotMatch(result, /root:x:/)
+    assert.match(result, /<complaint\s*\/?>/)
+  })
+
   void it('should throw error on malformed XML', async () => {
     const xml = '<root>unclosed'
     await assert.rejects(async () => {
