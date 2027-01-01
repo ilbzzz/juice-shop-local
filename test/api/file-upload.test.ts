@@ -67,6 +67,7 @@ void describe('/file-upload', () => {
         .post('/file-upload')
         .attach('file', file)
       assert.equal(res.status, 410)
+      assert.doesNotMatch(res.text, /\[boot loader\]/i)
     })
 
     void it('POST file type XML with XXE attack against Linux', async () => {
@@ -75,6 +76,7 @@ void describe('/file-upload', () => {
         .post('/file-upload')
         .attach('file', file)
       assert.equal(res.status, 410)
+      assert.doesNotMatch(res.text, /root:x:/)
     })
 
     void it('POST file type XML with Billion Laughs attack is caught by parser', async () => {
